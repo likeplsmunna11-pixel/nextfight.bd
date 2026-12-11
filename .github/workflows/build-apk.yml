@@ -1,151 +1,51 @@
-<div class="menu-item" onclick="editProfileName()">
-            <div class="menu-icon">✏️</div>
-            <div><h4>Edit Profile</h4><p>আপনার নাম পরিবর্তন করুন</p></div>
-        </div>
-        <div class="menu-item" onclick="openSupport()">
-            <div class="menu-icon" style="background:#00C853;">🎧</div>
-            <div><h4>Live Support</h4><p>যেকোনো সমস্যায় এডমিনের সাথে কথা বলুন</p></div>
-        </div>
-    </div>
+name: Build NEXT FIGHT BD APK
 
-    <div id="adminPage" class="page">
-        <div class="section-title"><span style="color:#FFC107;">👑 ADMIN PANEL</span><button onclick="switchTab('profile', document.getElementById('navProfile'))" style="background:#FF5252; color:#fff; border:none; padding:6px 12px; border-radius:8px; font-weight:bold;">Exit</button></div>
-        <div class="admin-card">
-            <h3>১. পেমেন্ট নম্বর ও নোটিশ এডিট</h3>
-            <div class="input-group"><label>bKash / Nagad নম্বর</label><input type="text" id="adminPayNumber"></div>
-            <div class="input-group"><label>হোম পেজ নোটিশ</label><textarea id="adminNoticeInput" rows="2"></textarea></div>
-            <div class="input-group"><label>সাপোর্ট লিংক</label><input type="text" id="adminSupportLink"></div>
-            <button class="admin-btn" onclick="saveAdminSettings()">Save Settings</button>
-        </div>
-        <div class="admin-card">
-            <h3>২. নতুন ম্যাচ যোগ করুন</h3>
-            <div class="input-group"><label>ম্যাচের নাম</label><input type="text" id="newMatchTitle" placeholder="SURVIVAL #105"></div>
-            <div class="input-group"><label>মোড</label><select id="newMatchType"><option value="SOLO">BR SOLO</option><option value="DUO">BR DUO</option><option value="SQUAD">BR SQUAD</option><option value="CLASH SQUAD">CLASH SQUAD</option></select></div>
-            <div class="input-group"><label>সময়</label><input type="text" id="newMatchTime" placeholder="Today at 9:00 PM"></div>
-            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
-                <div class="input-group"><label>Prize (৳)</label><input type="number" id="newMatchPrize" value="500"></div>
-                <div class="input-group"><label>Kill (৳)</label><input type="number" id="newMatchKill" value="10"></div>
-                <div class="input-group"><label>Entry (৳)</label><input type="number" id="newMatchEntry" value="20"></div>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                <div class="input-group"><label>Room ID</label><input type="text" id="newRoomId" placeholder="123456"></div>
-                <div class="input-group"><label>Password</label><input type="text" id="newRoomPass" placeholder="NF99"></div>
-            </div>
-            <button class="admin-btn" onclick="adminAddMatch()">+ Publish Match</button>
-        </div>
-        <div class="admin-card"><h3>৩. চলমান ম্যাচ ও Room ID আপডেট</h3><div id="adminMatchManager"></div></div>
-        <div class="admin-card">
-            <h3>৪. রেজাল্ট পাবলিশ করুন</h3>
-            <div class="input-group"><label>ম্যাচের নাম</label><input type="text" id="resMatchName"></div>
-            <div class="input-group"><label>উইনার বিবরণ</label><textarea id="resWinnerInfo" rows="2"></textarea></div>
-            <button class="admin-btn" onclick="adminPublishResult()">Publish Result</button>
-        </div>
-        <div class="admin-card">
-            <h3>৫. ওয়ালেট ব্যালেন্স কন্ট্রোল</h3>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                <div class="input-group"><label>Deposit (৳)</label><input type="number" id="adminEditDeposit"></div>
-                <div class="input-group"><label>Winning (৳)</label><input type="number" id="adminEditWinning"></div>
-            </div>
-            <button class="admin-btn" onclick="adminUpdateWallet()">Update Balance</button>
-        </div>
-    </div>
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
 
-    <div class="bottom-nav" style="bottom: 45px;">
-        <div class="nav-item active" id="navHome" onclick="switchTab('home', this)"><span class="nav-icon">🏠</span>HOME</div>
-        <div class="nav-item" id="navMatches" onclick="switchTab('mymatches', this)"><span class="nav-icon">📅</span>MY MATCHES</div>
-        <div class="nav-item" id="navResult" onclick="switchTab('result', this)"><span class="nav-icon">🏆</span>RESULT</div>
-        <div class="nav-item" id="navProfile" onclick="switchTab('profile', this)"><span class="nav-icon">👤</span>PROFILE</div>
-    </div>
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    <div id="depositModal" class="modal"><div class="modal-card"><h3>Add Money</h3><p style="font-size:12px; color:#ccc; margin-bottom:10px;">Send Money:<br><b style="color:#FFC107; font-size:15px;" id="modalPayNumberDisplay">01700-000000</b></p><div class="input-group"><label>মাধ্যম</label><select><option>bKash</option><option>Nagad</option></select></div><div class="input-group"><label>টাকার পরিমাণ</label><input type="number" id="depositAmount" placeholder="100"></div><div class="input-group"><label>TrxID</label><input type="text" id="trxId" placeholder="8N7A6D5"></div><div class="modal-btns"><button style="background:#333; color:#fff;" onclick="closeModal('depositModal')">Cancel</button><button style="background:#00C853; color:#fff;" onclick="confirmDeposit()">Add Money</button></div></div></div>
-    <div id="withdrawModal" class="modal"><div class="modal-card"><h3>Withdraw</h3><div class="input-group"><label>মাধ্যম</label><select><option>bKash</option><option>Nagad</option></select></div><div class="input-group"><label>আপনার নম্বর</label><input type="tel" placeholder="017XXXXXXXX"></div><div class="input-group"><label>পরিমাণ (সর্বনিম্ন ৳৫০)</label><input type="number" id="withdrawAmount" placeholder="100"></div><div class="modal-btns"><button style="background:#333; color:#fff;" onclick="closeModal('withdrawModal')">Cancel</button><button style="background:#FF5252; color:#fff;" onclick="confirmWithdraw()">Withdraw</button></div></div></div>
-    <div id="joinModal" class="modal"><div class="modal-card"><h3>Join Match</h3><p id="joinMatchTitle" style="font-size:13px; color:#FFC107; margin-bottom:10px;"></p><div class="input-group"><label>Free Fire Name</label><input type="text" id="ffName" placeholder="ZAIN_7X"></div><div class="input-group"><label>Free Fire UID</label><input type="number" id="ffUid" placeholder="123456789"></div><div class="modal-btns"><button style="background:#333; color:#fff;" onclick="closeModal('joinModal')">Cancel</button><button style="background:#2196F3; color:#fff;" onclick="confirmJoin()">Confirm Join</button></div></div></div>
-    <div id="roomEditModal" class="modal"><div class="modal-card"><h3>Update Room ID</h3><div class="input-group"><label>Room ID</label><input type="text" id="editRoomIdInput"></div><div class="input-group"><label>Password</label><input type="text" id="editRoomPassInput"></div><div class="modal-btns"><button style="background:#333; color:#fff;" onclick="closeModal('roomEditModal')">Cancel</button><button style="background:#00C853; color:#fff;" onclick="saveRoomDetails()">Save</button></div></div></div>
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
-    <script>
-        var appData = JSON.parse(localStorage.getItem('nfFinalV1')) || {
-            deposit: 0, winning: 0, payNumber: '01700-000000',
-            notice: '📢 ম্যাচ শুরুর ঠিক <b>১০ মিনিট আগে</b> My Matches অপশনে Room ID এবং Password দেওয়া হবে।',
-            supportLink: 'https://wa.me', adminPin: '1234',
-            matches: [
-                { id: 1, title: 'NEXT FIGHT SURVIVAL #101', type: 'SQUAD', map: 'BERMUDA', time: 'Today at 8:30 PM', prize: 500, perKill: 10, entry: 20, joined: 42, total: 48, roomId: '8849201', roomPass: 'NF2026' },
-                { id: 2, title: 'CLASH SQUAD KING #45', type: 'CLASH SQUAD', map: 'KALAHARI', time: 'Today at 9:15 PM', prize: 200, perKill: 0, entry: 30, joined: 6, total: 8, roomId: '9920145', roomPass: 'CS99' }
-            ],
-            joinedMatches: [], results: []
-        };
-        var selectedMatch = null, editingMatchId = null, logoTapCount = 0;
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
 
-        function saveData() { localStorage.setItem('nfFinalV1', JSON.stringify(appData)); refreshAllUI(); }
-        function refreshAllUI() {
-            var total = appData.deposit + appData.winning;
-            document.getElementById('topBalance').innerText = '৳' + total;
-            document.getElementById('cardTotalBalance').innerText = '৳' + total;
-            document.getElementById('depositBalance').innerText = '৳' + appData.deposit;
-            document.getElementById('winningBalance').innerText = '৳' + appData.winning;
-            document.getElementById('modalPayNumberDisplay').innerText = appData.payNumber;
-            document.getElementById('appNoticeDisplay').innerHTML = appData.notice;
-            renderMatches('ALL'); renderJoinedMatches(); renderResults(); renderAdminMatchManager();
-        }
-        function handleLogoTap() { logoTapCount++; if (logoTapCount >= 5) { logoTapCount = 0; openAdminLogin(); } setTimeout(function() { logoTapCount = 0; }, 2500); }
-        function openAdminLogin() {
-            var pin = prompt('Admin Panel পিন দিন (ডিফল্ট: 1234):');
-            if (pin === appData.adminPin) {
-                document.getElementById('adminPayNumber').value = appData.payNumber;
-                document.getElementById('adminNoticeInput').value = appData.notice;
-                document.getElementById('adminSupportLink').value = appData.supportLink;
-                document.getElementById('adminEditDeposit').value = appData.deposit;
-                document.getElementById('adminEditWinning').value = appData.winning;
-                switchTab('adminPage', null);
-            } else if (pin !== null) { alert('ভুল পিন!'); }
-        }
-function saveAdminSettings() { appData.payNumber = document.getElementById('adminPayNumber').value || appData.payNumber; appData.notice = document.getElementById('adminNoticeInput').value || appData.notice; appData.supportLink = document.getElementById('adminSupportLink').value || appData.supportLink; saveData(); alert('সেভ হয়েছে!'); }
-        function adminAddMatch() {
-            var title = document.getElementById('newMatchTitle').value;
-            if (!title) return alert('ম্যাচের নাম লিখুন!');
-            appData.matches.unshift({ id: Date.now(), title: title, type: document.getElementById('newMatchType').value, map: 'BERMUDA', time: document.getElementById('newMatchTime').value || 'Today at 9:00 PM', prize: parseInt(document.getElementById('newMatchPrize').value) || 0, perKill: parseInt(document.getElementById('newMatchKill').value) || 0, entry: parseInt(document.getElementById('newMatchEntry').value) || 0, joined: 1, total: 48, roomId: document.getElementById('newRoomId').value || 'Wait 10m', roomPass: document.getElementById('newRoomPass').value || 'Wait 10m' });
-            saveData(); document.getElementById('newMatchTitle').value = ''; alert('ম্যাচ পাবলিশ হয়েছে!');
-        }
-        function renderAdminMatchManager() {
-            var c = document.getElementById('adminMatchManager'); c.innerHTML = '';
-            appData.matches.forEach(function(m) { c.innerHTML += '<div class="admin-list-item"><strong>' + m.title + '</strong> (' + m.type + ')<br><small style="color:#aaa;">ID: ' + m.roomId + ' | Pass: ' + m.roomPass + '</small><div style="display:flex; gap:6px; margin-top:6px;"><button onclick="openRoomEdit(' + m.id + ')" style="flex:1; background:#2196F3; color:#fff; border:none; padding:6px; border-radius:6px;">Set Room</button><button onclick="deleteMatch(' + m.id + ')" style="background:#FF5252; color:#fff; border:none; padding:6px 10px; border-radius:6px;">Delete</button></div></div>'; });
-        }
-        function openRoomEdit(id) { editingMatchId = id; var m = appData.matches.find(function(x) { return x.id === id; }); document.getElementById('editRoomIdInput').value = m.roomId; document.getElementById('editRoomPassInput').value = m.roomPass; openModal('roomEditModal'); }
-        function saveRoomDetails() { var m = appData.matches.find(function(x) { return x.id === editingMatchId; }); if (m) { m.roomId = document.getElementById('editRoomIdInput').value; m.roomPass = document.getElementById('editRoomPassInput').value; appData.joinedMatches.forEach(function(jm) { if (jm.id === editingMatchId) { jm.roomId = m.roomId; jm.roomPass = m.roomPass; } }); saveData(); closeModal('roomEditModal'); alert('আপডেট হয়েছে!'); } }
-        function deleteMatch(id) { if (confirm('ডিলিট করবেন?')) { appData.matches = appData.matches.filter(function(m) { return m.id !== id; }); saveData(); } }
-        function adminPublishResult() { var n = document.getElementById('resMatchName').value, i = document.getElementById('resWinnerInfo').value; if (!n || !i) return alert('সব তথ্য দিন!'); appData.results.unshift({ name: n, info: i, date: new Date().toLocaleDateString() }); saveData(); alert('রেজাল্ট পাবলিশ হয়েছে!'); }
-        function adminUpdateWallet() { appData.deposit = parseInt(document.getElementById('adminEditDeposit').value) || 0; appData.winning = parseInt(document.getElementById('adminEditWinning').value) || 0; saveData(); alert('ব্যালেন্স আপডেট হয়েছে!'); }
-        function renderMatches(filter) {
-            var list = document.getElementById('matchList'); list.innerHTML = '';
-            appData.matches.filter(function(m) { return filter === 'ALL' || m.type === filter; }).forEach(function(m) {
-                var p = Math.min(100, (m.joined / m.total) * 100);
-                list.innerHTML += '<div class="match-card"><div class="match-header"><strong>' + m.title + '</strong><span class="match-tag">' + m.type + '</span></div><div class="match-meta">Time: ' + m.time + ' • Map: ' + m.map + '</div><div class="prize-row"><div class="prize-col"><span>WIN PRIZE</span><strong>৳' + m.prize + '</strong></div><div class="prize-col"><span>PER KILL</span><strong>৳' + m.perKill + '</strong></div><div class="prize-col"><span>ENTRY FEE</span><strong>৳' + m.entry + '</strong></div></div><div class="join-row"><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:' + p + '%"></div></div><div class="spots-text">Only ' + Math.max(0, m.total - m.joined) + ' spots left (' + m.joined + '/' + m.total + ')</div></div><button class="btn-join" onclick="openJoinModal(' + m.id + ')">JOIN</button></div></div>';
-            });
-        }
-        function filterMatches(type) { renderMatches(type); }
-        function switchTab(pageId, navEl) { document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); }); document.getElementById(pageId).classList.add('active'); document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); }); if (navEl) navEl.classList.add('active'); }
-        function openModal(id) { document.getElementById(id).classList.add('open'); }
-        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-        function confirmDeposit() { var a = parseInt(document.getElementById('depositAmount').value), t = document.getElementById('trxId').value; if (!a || !t) return alert('সঠিক তথ্য দিন!'); appData.deposit += a; saveData(); closeModal('depositModal'); alert('৳' + a + ' যুক্ত হয়েছে!'); }
-        function confirmWithdraw() { var a = parseInt(document.getElementById('withdrawAmount').value); if (!a || a < 50 || a > appData.winning) return alert('পর্যাপ্ত Winning ব্যালেন্স নেই!'); appData.winning -= a; saveData(); closeModal('withdrawModal'); alert('Withdraw রিকোয়েস্ট পাঠানো হয়েছে!'); }
-        function openJoinModal(id) { selectedMatch = appData.matches.find(function(m) { return m.id === id; }); document.getElementById('joinMatchTitle').innerText = selectedMatch.title + ' (Fee: ৳' + selectedMatch.entry + ')'; openModal('joinModal'); }
-        function confirmJoin() {
-            var ign = document.getElementById('ffName').value; if (!ign) return alert('Free Fire নাম দিন!');
-            if ((appData.deposit + appData.winning) < selectedMatch.entry) { closeModal('joinModal'); return alert('পর্যাপ্ত টাকা নেই!'); }
-            if (appData.deposit >= selectedMatch.entry) appData.deposit -= selectedMatch.entry; else { var r = selectedMatch.entry - appData.deposit; appData.deposit = 0; appData.winning -= r; }
-            selectedMatch.joined++; appData.joinedMatches.unshift({ id: selectedMatch.id, title: selectedMatch.title, time: selectedMatch.time, map: selectedMatch.map, roomId: selectedMatch.roomId, roomPass: selectedMatch.roomPass, playerIgn: ign });
-            saveData(); closeModal('joinModal'); alert('ম্যাচে জয়েন করেছেন!');
-        }
-        function renderJoinedMatches() {
-            var box = document.getElementById('joinedMatchesContainer'); if (appData.joinedMatches.length === 0) return; box.innerHTML = '';
-            appData.joinedMatches.forEach(function(m) { box.innerHTML += '<div class="match-card"><div class="match-header"><strong>' + m.title + '</strong><span class="match-tag">JOINED (' + m.playerIgn + ')</span></div><div class="match-meta">Time: ' + m.time + '</div><button class="btn-room" onclick="alert(\'Room ID: ' + m.roomId + '\\nPassword: ' + m.roomPass + '\')">🔑 VIEW ROOM ID & PASSWORD</button></div>'; });
-        }
-        function renderResults() {
-            var box = document.getElementById('resultListContainer'); if (appData.results.length === 0) return; box.innerHTML = '';
-            appData.results.forEach(function(r) { box.innerHTML += '<div class="match-card"><div class="match-header"><strong style="color:#FFC107;">' + r.name + '</strong></div><p style="font-size:13px; color:#ddd; margin-top:6px;">' + r.info + '</p></div>'; });
-        }
-        function editProfileName() { var n = prompt('নতুন নাম:'); if (n) { document.getElementById('userNameDisplay').innerText = n; document.getElementById('cardHolderName').innerText = 'CARD HOLDER: ' + n.toUpperCase(); } }
-        function openSupport() { window.open(appData.supportLink, '_blank'); }
-        refreshAllUI();
-    </script>
-</body>
-</html>
+      - name: Prepare Web Assets & Capacitor
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          npm install
+          npx cap init "NEXT FIGHT BD" "com.nextfightbd.app" --web-dir www
+          npx cap add android
+          npx cap sync android
+          curl -L "https://flaticon.com" -o app_icon.png
+          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            cp app_icon.png android/app/src/main/res/$dir/ic_launcher.png
+            cp app_icon.png android/app/src/main/res/$dir/ic_launcher_round.png
+            cp app_icon.png android/app/src/main/res/$dir/ic_launcher_foreground.png
+          done
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXT-FIGHT-BD-APP
+          path: android/app/build/outputs/apk/debug/app-debug.apk
