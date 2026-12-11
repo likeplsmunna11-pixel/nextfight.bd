@@ -23,14 +23,134 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare Web Assets & Capacitor
+      - name: Build Full Pro App
         run: |
           mkdir -p www
-          cp index.html www/index.html
+          cat << 'EOF' > www/index.html
+          <!DOCTYPE html>
+          <html lang="bn">
+          <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+          <title>NEXT FIGHT BD</title>
+          <style>
+          *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif;user-select:none}
+          body{background:#080A0F;color:#fff;padding-bottom:130px}
+          .app-bar{background:#11151E;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;border-bottom:1px solid #1e293b}
+          .logo{font-size:20px;font-weight:900;color:#2196F3}
+          .logo span{color:#e0e0e0}
+          .wallet-pill{background:#1A1F2B;border:1px solid #FFC107;padding:5px 14px;border-radius:25px;font-weight:bold;font-size:14px;color:#FFC107}
+          .page{display:none;padding:16px}
+          .page.active{display:block}
+          .hero{background:linear-gradient(135deg,#0D47A1,#311B92,#880E4F);border-radius:18px;padding:16px;margin-bottom:16px}
+          .notice{background:#131722;border-left:4px solid #00E5FF;padding:12px;border-radius:10px;font-size:13px;margin-bottom:18px}
+          .title{font-size:17px;font-weight:bold;margin-bottom:12px;display:flex;justify-content:space-between}
+          .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+          .mcard{background:#151924;border-radius:16px;padding:16px 10px;text-align:center;border:1px solid #252c3d}
+          .card{background:#161B26;border-radius:18px;padding:16px;margin-bottom:14px;border:1px solid #263248}
+          .tag{background:#0d2b3e;color:#00E5FF;border:1px solid #00E5FF;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:bold}
+          .prow{display:flex;justify-content:space-between;background:#0f131c;border-radius:12px;padding:10px;margin:10px 0;text-align:center}
+          .btn{background:#2196F3;color:#fff;border:none;padding:10px 20px;border-radius:12px;font-weight:bold}
+          .btn-g{background:#00C853;color:#000;border:none;padding:11px;border-radius:12px;font-weight:bold;width:100%;margin-top:8px}
+          .atm{border-radius:22px;padding:20px;background:linear-gradient(135deg,#142438,#2E1845);border:1px solid #385170;margin-bottom:16px}
+          .menu{background:#131722;border-radius:16px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:14px}
+          .acard{background:#161B28;border:1px solid #FFC107;border-radius:16px;padding:16px;margin-bottom:16px}
+          .abtn{background:#FFC107;color:#000;border:none;padding:11px;border-radius:10px;font-weight:bold;width:100%;margin-top:8px}
+          .nav{position:fixed;bottom:45px;left:12px;right:12px;background:#131722;border-radius:22px;padding:10px 0;display:flex;justify-content:space-around;border:1px solid #2a3245;z-index:100}
+          .nitem{text-align:center;color:#788296;flex:1;font-size:10px;font-weight:bold}
+          .nitem.active{color:#00E5FF}
+          .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:200;align-items:center;justify-content:center;padding:20px}
+          .modal.open{display:flex}
+          .mcontent{background:#151924;border-radius:20px;padding:20px;width:100%;max-width:360px;border:1px solid #333}
+          input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #2c3446;background:#0B0E14;color:#fff;margin:6px 0 12px}
+          </style>
+          </head>
+          <body>
+          <div class="app-bar"><div class="logo" onclick="tapLogo()">NEXT FIGHT <span>BD</span></div><div class="wallet-pill" onclick="go('profile',3)">💳 <span id="tbal">৳0</span></div></div>
+          <div id="home" class="page active">
+          <div class="hero"><h3>🔥 DAILY ESPORTS TOURNAMENT</h3><p style="font-size:12px;color:#bbdefb">খেলুন, কিল করুন এবং bKash/Nagad-এ টাকা নিন!</p></div>
+          <div class="notice" id="notTxt">📢 ম্যাচ শুরুর ১০ মিনিট আগে My Matches-এ Room ID ও Password পাবেন।</div>
+          <div class="title"><span>TOURNAMENT MODES</span><span style="font-size:12px;color:#00E5FF" onclick="showM('ALL')">All</span></div>
+          <div class="grid">
+          <div class="mcard" onclick="showM('SOLO')">🎯<h3>BR SOLO</h3></div>
+          <div class="mcard" onclick="showM('DUO')">👥<h3>BR DUO</h3></div>
+          <div class="mcard" onclick="showM('SQUAD')">🔥<h3>BR SQUAD</h3></div>
+          <div class="mcard" onclick="showM('CLASH')">⚔️<h3>CLASH SQUAD</h3></div>
+          </div>
+          <div class="title">UPCOMING MATCHES</div>
+          <div id="mlist"></div>
+          </div>
+          <div id="mymatches" class="page"><div class="title">MY MATCHES</div><div id="jmlist">কোনো ম্যাচে জয়েন করেননি।</div></div>
+          <div id="result" class="page"><div class="title">RESULTS</div><div id="rlist">কোনো রেজাল্ট পাবলিশ হয়নি।</div></div>
+          <div id="profile" class="page">
+          <div class="atm"><div style="font-size:11px;color:#4FC3F7">NEXT FIGHT BD WALLET</div><h1 id="cbal" style="margin:8px 0">৳0</h1><div style="display:flex;gap:10px"><div style="flex:1;background:rgba(0,0,0,0.3);padding:8px;border-radius:10px"><small>DEPOSIT</small><br><b id="dbal">৳0</b></div><div style="flex:1;background:rgba(0,0,0,0.3);padding:8px;border-radius:10px"><small>WINNING</small><br><b id="wbal">৳0</b></div></div></div>
+          <div style="display:flex;gap:10px;margin-bottom:16px"><button class="btn" style="flex:1;background:#00C853" onclick="om('depM')">+ Add Money</button><button class="btn" style="flex:1;background:#FF5252" onclick="om('witM')">- Withdraw</button></div>
+          <div class="menu" onclick="openAdmin()">👑 <div><b>Admin Control Panel</b><br><small style="color:#888">ম্যাচ, রুম আইডি ও অ্যাপ এডিট করুন</small></div></div>
+          <div class="menu" onclick="window.open(d.sup,'_blank')">🎧 <div><b>Live Support</b><br><small style="color:#888">এডমিনের সাথে কথা বলুন</small></div></div>
+          </div>
+          <div id="admin" class="page">
+          <div class="title"><span style="color:#FFC107">👑 ADMIN PANEL</span><button class="btn" style="background:#FF5252;padding:5px 12px" onclick="go('profile',3)">Exit</button></div>
+          <div class="acard"><h3>১. পেমেন্ট নম্বর ও নোটিশ</h3><input id="apay" placeholder="bKash/Nagad নম্বর"><textarea id="anot" rows="2"></textarea><input id="asup" placeholder="Support Link"><button class="abtn" onclick="saveSet()">Save Settings</button></div>
+          <div class="acard"><h3>২. নতুন ম্যাচ যোগ করুন</h3><input id="ntitle" placeholder="ম্যাচের নাম"><select id="ntype"><option>SOLO</option><option>DUO</option><option>SQUAD</option><option>CLASH</option></select><input id="ntime" placeholder="সময় (Today 9:00 PM)"><input id="nprize" type="number" placeholder="Prize (৳)"><input id="nentry" type="number" placeholder="Entry Fee (৳)"><input id="nrid" placeholder="Room ID"><input id="nrpass" placeholder="Password"><button class="abtn" onclick="addM()">+ Publish Match</button></div>
+          <div class="acard"><h3>৩. ম্যাচ ও Room ID ম্যানেজ</h3><div id="amlist"></div></div>
+          <div class="acard"><h3>৪. রেজাল্ট পাবলিশ</h3><input id="rname" placeholder="ম্যাচের নাম"><textarea id="rinfo" placeholder="উইনার বিবরণ"></textarea><button class="abtn" onclick="pubRes()">Publish Result</button></div>
+          <div class="acard"><h3>৫. ব্যালেন্স কন্ট্রোল</h3><input id="edep" type="number" placeholder="Deposit"><input id="ewin" type="number" placeholder="Winning"><button class="abtn" onclick="updBal()">Update Balance</button></div>
+          </div>
+          <div class="nav">
+          <div class="nitem active" onclick="go('home',0)">🏠<br>HOME</div>
+          <div class="nitem" onclick="go('mymatches',1)">📅<br>MY MATCHES</div>
+          <div class="nitem" onclick="go('result',2)">🏆<br>RESULT</div>
+          <div class="nitem" onclick="go('profile',3)">👤<br>PROFILE</div>
+          </div>
+          <div id="depM" class="modal"><div class="mcontent"><h3>Add Money</h3><p style="font-size:12px;color:#FFC107;margin:8px 0">Send Money: <b id="mpay"></b></p><input id="damt" type="number" placeholder="পরিমাণ"><input id="dtrx" placeholder="TrxID"><button class="btn-g" onclick="doDep()">Verify & Add</button><button class="btn" style="width:100%;margin-top:8px;background:#333" onclick="cm('depM')">Close</button></div></div>
+          <div id="witM" class="modal"><div class="mcontent"><h3>Withdraw</h3><input placeholder="bKash/Nagad নম্বর"><input id="wamt" type="number" placeholder="পরিমাণ"><button class="btn-g" style="background:#FF5252;color:#fff" onclick="doWit()">Withdraw</button><button class="btn" style="width:100%;margin-top:8px;background:#333" onclick="cm('witM')">Close</button></div></div>
+          <div id="joinM" class="modal"><div class="mcontent"><h3 id="jtitle">Join</h3><input id="jign" placeholder="Free Fire Name"><button class="btn-g" onclick="doJoin()">Confirm Join</button><button class="btn" style="width:100%;margin-top:8px;background:#333" onclick="cm('joinM')">Close</button></div></div>
+          <script src="app.js"></script>
+          </body>
+          </html>
+          EOF
+cat << 'EOF' > www/app.js
+          var d=JSON.parse(localStorage.getItem('nf_pro'))||{dep:0,win:0,pay:'01700-000000',not:'📢 ম্যাচ শুরুর ১০ মিনিট আগে My Matches-এ Room ID ও Password পাবেন।',sup:'https://wa.me:[{id:1,t:'SURVIVAL #101',tp:'SQUAD',tm:'Today 8:30 PM',p:500,e:20,rid:'8849201',rp:'NF2026'},{id:2,t:'CLASH KING #45',tp:'CLASH',tm:'Today 9:15 PM',p:200,e:30,rid:'9920145',rp:'CS99'}],jm:[],rs:[]};
+          var selM=null,taps=0;
+          function sv(){localStorage.setItem('nf_pro',JSON.stringify(d));ui();}
+          function ui(){
+          var tot=d.dep+d.win;document.getElementById('tbal').innerText='৳'+tot;document.getElementById('cbal').innerText='৳'+tot;document.getElementById('dbal').innerText='৳'+d.dep;document.getElementById('wbal').innerText='৳'+d.win;document.getElementById('mpay').innerText=d.pay;document.getElementById('notTxt').innerHTML=d.not;
+          showM('ALL');
+          var jb=document.getElementById('jmlist');jb.innerHTML=d.jm.length?'':'কোনো ম্যাচে জয়েন করেননি।';
+          d.jm.forEach(function(m){jb.innerHTML+='<div class="card"><b>'+m.t+'</b> ('+m.ign+')<br><small style="color:#aaa">'+m.tm+'</small><button class="btn-g" onclick="alert(\'Room ID: '+m.rid+'\\nPassword: '+m.rp+'\')">🔑 VIEW ROOM ID & PASS</button></div>';});
+          var rb=document.getElementById('rlist');rb.innerHTML=d.rs.length?'':'কোনো রেজাল্ট পাবলিশ হয়নি।';
+          d.rs.forEach(function(r){rb.innerHTML+='<div class="card"><b style="color:#FFC107">'+r.n+'</b><p style="font-size:13px;margin-top:6px">'+r.i+'</p></div>';});
+          var ab=document.getElementById('amlist');ab.innerHTML='';
+          d.ms.forEach(function(m){ab.innerHTML+='<div style="background:#0B0E14;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+m.t+'</b> (ID:'+m.rid+' | Pass:'+m.rp+')<br><button onclick="setR('+m.id+')" style="background:#2196F3;color:#fff;border:none;padding:5px 10px;border-radius:6px;margin-top:6px">Set Room</button> <button onclick="delM('+m.id+')" style="background:#FF5252;color:#fff;border:none;padding:5px 10px;border-radius:6px">Delete</button></div>';});
+          }
+          function showM(f){var l=document.getElementById('mlist');l.innerHTML='';d.ms.filter(function(m){return f=='ALL'||m.tp==f}).forEach(function(m){l.innerHTML+='<div class="card"><div style="display:flex;justify-content:space-between"><b>'+m.t+'</b><span class="tag">'+m.tp+'</span></div><small style="color:#9aa5b4">⏰ '+m.tm+'</small><div class="prow"><div><small>PRIZE</small><br><b style="color:#FFC107">৳'+m.p+'</b></div><div><small>ENTRY</small><br><b style="color:#FFC107">৳'+m.e+'</b></div></div><button class="btn" style="width:100%" onclick="openJ('+m.id+')">JOIN MATCH</button></div>';});}
+          function go(p,i){document.querySelectorAll('.page').forEach(function(x){x.classList.remove('active')});document.getElementById(p).classList.add('active');document.querySelectorAll('.nitem').forEach(function(x){x.classList.remove('active')});if(i!==null)document.querySelectorAll('.nitem')[i].classList.add('active');}
+          function om(id){document.getElementById(id).classList.add('open')}
+          function cm(id){document.getElementById(id).classList.remove('open')}
+          function tapLogo(){taps++;if(taps>=5){taps=0;openAdmin();}setTimeout(function(){taps=0},2500)}
+          function openAdmin(){if(prompt('Admin PIN (1234):')===d.pin){document.getElementById('apay').value=d.pay;document.getElementById('anot').value=d.not;document.getElementById('asup').value=d.sup;document.getElementById('edep').value=d.dep;document.getElementById('ewin').value=d.win;go('admin',null);}}
+          function saveSet(){d.pay=document.getElementById('apay').value;d.not=document.getElementById('anot').value;d.sup=document.getElementById('asup').value;sv();alert('Saved!');}
+          function addM(){var t=document.getElementById('ntitle').value;if(!t)return;d.ms.unshift({id:Date.now(),t:t,tp:document.getElementById('ntype').value,tm:document.getElementById('ntime').value||'9:00 PM',p:parseInt(document.getElementById('nprize').value)||0,e:parseInt(document.getElementById('nentry').value)||0,rid:document.getElementById('nrid').value||'Wait',rp:document.getElementById('nrpass').value||'Wait'});sv();alert('Match Added!');}
+          function setR(id){var m=d.ms.find(function(x){return x.id==id});var r=prompt('New Room ID:',m.rid);var p=prompt('New Password:',m.rp);if(r){m.rid=r;m.rp=p;d.jm.forEach(function(j){if(j.id==id){j.rid=r;j.rp=p}});sv();}}
+          function delM(id){d.ms=d.ms.filter(function(x){return x.id!=id});sv();}
+          function pubRes(){d.rs.unshift({n:document.getElementById('rname').value,i:document.getElementById('rinfo').value});sv();alert('Result Published!');}
+          function updBal(){d.dep=parseInt(document.getElementById('edep').value)||0;d.win=parseInt(document.getElementById('ewin').value)||0;sv();alert('Updated!');}
+          function doDep(){var a=parseInt(document.getElementById('damt').value);if(!a)return;d.dep+=a;sv();cm('depM');alert('Added!');}
+          function doWit(){var a=parseInt(document.getElementById('wamt').value);if(!a||a>d.win)return alert('Invalid!');d.win-=a;sv();cm('witM');alert('Requested!');}
+          function openJ(id){selM=d.ms.find(function(x){return x.id==id});document.getElementById('jtitle').innerText=selM.t+' (৳'+selM.e+')';om('joinM');}
+          function doJoin(){var ign=document.getElementById('jign').value;if(!ign)return;if((d.dep+d.win)<selM.e)return alert('No Balance!');if(d.dep>=selM.e)d.dep-=selM.e;else{d.win-=(selM.e-d.dep);d.dep=0;}d.jm.unshift({id:selM.id,t:selM.t,tm:selM.tm,rid:selM.rid,rp:selM.rp,ign:ign});sv();cm('joinM');alert('Joined!');}
+          ui();
+          EOF
           npm install
           npx cap init "NEXT FIGHT BD" "com.nextfightbd.app" --web-dir www
           npx cap add android
           npx cap sync android
+          curl -L "https://flaticon.com" -o app_icon.png
+          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            cp app_icon.png android/app/src/main/res/$dir/ic_launcher.png
+            cp app_icon.png android/app/src/main/res/$dir/ic_launcher_round.png
+            cp app_icon.png android/app/src/main/res/$dir/ic_launcher_foreground.png
+          done
 
       - name: Build Debug APK
         run: |
