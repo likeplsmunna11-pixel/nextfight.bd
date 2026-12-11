@@ -122,3 +122,54 @@
   .bottom-nav { bottom: 45px !important; }
   body { padding-bottom: 130px !important; }
         </style>
+function saveAdminSettings() { appData.payNumber = document.getElementById('adminPayNumber').value || appData.payNumber; appData.notice = document.getElementById('adminNoticeInput').value || appData.notice; appData.supportLink = document.getElementById('adminSupportLink').value || appData.supportLink; saveData(); alert('সেভ হয়েছে!'); }
+        function adminAddMatch() {
+            var title = document.getElementById('newMatchTitle').value;
+            if (!title) return alert('ম্যাচের নাম লিখুন!');
+            appData.matches.unshift({ id: Date.now(), title: title, type: document.getElementById('newMatchType').value, map: 'BERMUDA', time: document.getElementById('newMatchTime').value || 'Today at 9:00 PM', prize: parseInt(document.getElementById('newMatchPrize').value) || 0, perKill: parseInt(document.getElementById('newMatchKill').value) || 0, entry: parseInt(document.getElementById('newMatchEntry').value) || 0, joined: 1, total: 48, roomId: document.getElementById('newRoomId').value || 'Wait 10m', roomPass: document.getElementById('newRoomPass').value || 'Wait 10m' });
+            saveData(); document.getElementById('newMatchTitle').value = ''; alert('ম্যাচ পাবলিশ হয়েছে!');
+        }
+        function renderAdminMatchManager() {
+            var c = document.getElementById('adminMatchManager'); c.innerHTML = '';
+            appData.matches.forEach(function(m) { c.innerHTML += '<div class="admin-list-item"><strong>' + m.title + '</strong> (' + m.type + ')<br><small style="color:#aaa;">ID: ' + m.roomId + ' | Pass: ' + m.roomPass + '</small><div style="display:flex; gap:6px; margin-top:6px;"><button onclick="openRoomEdit(' + m.id + ')" style="flex:1; background:#2196F3; color:#fff; border:none; padding:6px; border-radius:6px;">Set Room</button><button onclick="deleteMatch(' + m.id + ')" style="background:#FF5252; color:#fff; border:none; padding:6px 10px; border-radius:6px;">Delete</button></div></div>'; });
+        }
+        function openRoomEdit(id) { editingMatchId = id; var m = appData.matches.find(function(x) { return x.id === id; }); document.getElementById('editRoomIdInput').value = m.roomId; document.getElementById('editRoomPassInput').value = m.roomPass; openModal('roomEditModal'); }
+        function saveRoomDetails() { var m = appData.matches.find(function(x) { return x.id === editingMatchId; }); if (m) { m.roomId = document.getElementById('editRoomIdInput').value; m.roomPass = document.getElementById('editRoomPassInput').value; appData.joinedMatches.forEach(function(jm) { if (jm.id === editingMatchId) { jm.roomId = m.roomId; jm.roomPass = m.roomPass; } }); saveData(); closeModal('roomEditModal'); alert('আপডেট হয়েছে!'); } }
+        function deleteMatch(id) { if (confirm('ডিলিট করবেন?')) { appData.matches = appData.matches.filter(function(m) { return m.id !== id; }); saveData(); } }
+        function adminPublishResult() { var n = document.getElementById('resMatchName').value, i = document.getElementById('resWinnerInfo').value; if (!n || !i) return alert('সব তথ্য দিন!'); appData.results.unshift({ name: n, info: i, date: new Date().toLocaleDateString() }); saveData(); alert('রেজাল্ট পাবলিশ হয়েছে!'); }
+        function adminUpdateWallet() { appData.deposit = parseInt(document.getElementById('adminEditDeposit').value) || 0; appData.winning = parseInt(document.getElementById('adminEditWinning').value) || 0; saveData(); alert('ব্যালেন্স আপডেট হয়েছে!'); }
+        function renderMatches(filter) {
+            var list = document.getElementById('matchList'); list.innerHTML = '';
+            appData.matches.filter(function(m) { return filter === 'ALL' || m.type === filter; }).forEach(function(m) {
+                var p = Math.min(100, (m.joined / m.total) * 100);
+                list.innerHTML += '<div class="match-card"><div class="match-header"><strong>' + m.title + '</strong><span class="match-tag">' + m.type + '</span></div><div class="match-meta">Time: ' + m.time + ' • Map: ' + m.map + '</div><div class="prize-row"><div class="prize-col"><span>WIN PRIZE</span><strong>৳' + m.prize + '</strong></div><div class="prize-col"><span>PER KILL</span><strong>৳' + m.perKill + '</strong></div><div class="prize-col"><span>ENTRY FEE</span><strong>৳' + m.entry + '</strong></div></div><div class="join-row"><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:' + p + '%"></div></div><div class="spots-text">Only ' + Math.max(0, m.total - m.joined) + ' spots left (' + m.joined + '/' + m.total + ')</div></div><button class="btn-join" onclick="openJoinModal(' + m.id + ')">JOIN</button></div></div>';
+            });
+        }
+        function filterMatches(type) { renderMatches(type); }
+        function switchTab(pageId, navEl) { document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); }); document.getElementById(pageId).classList.add('active'); document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); }); if (navEl) navEl.classList.add('active'); }
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+        function confirmDeposit() { var a = parseInt(document.getElementById('depositAmount').value), t = document.getElementById('trxId').value; if (!a || !t) return alert('সঠিক তথ্য দিন!'); appData.deposit += a; saveData(); closeModal('depositModal'); alert('৳' + a + ' যুক্ত হয়েছে!'); }
+        function confirmWithdraw() { var a = parseInt(document.getElementById('withdrawAmount').value); if (!a || a < 50 || a > appData.winning) return alert('পর্যাপ্ত Winning ব্যালেন্স নেই!'); appData.winning -= a; saveData(); closeModal('withdrawModal'); alert('Withdraw রিকোয়েস্ট পাঠানো হয়েছে!'); }
+        function openJoinModal(id) { selectedMatch = appData.matches.find(function(m) { return m.id === id; }); document.getElementById('joinMatchTitle').innerText = selectedMatch.title + ' (Fee: ৳' + selectedMatch.entry + ')'; openModal('joinModal'); }
+        function confirmJoin() {
+            var ign = document.getElementById('ffName').value; if (!ign) return alert('Free Fire নাম দিন!');
+            if ((appData.deposit + appData.winning) < selectedMatch.entry) { closeModal('joinModal'); return alert('পর্যাপ্ত টাকা নেই!'); }
+            if (appData.deposit >= selectedMatch.entry) appData.deposit -= selectedMatch.entry; else { var r = selectedMatch.entry - appData.deposit; appData.deposit = 0; appData.winning -= r; }
+            selectedMatch.joined++; appData.joinedMatches.unshift({ id: selectedMatch.id, title: selectedMatch.title, time: selectedMatch.time, map: selectedMatch.map, roomId: selectedMatch.roomId, roomPass: selectedMatch.roomPass, playerIgn: ign });
+            saveData(); closeModal('joinModal'); alert('ম্যাচে জয়েন করেছেন!');
+        }
+        function renderJoinedMatches() {
+            var box = document.getElementById('joinedMatchesContainer'); if (appData.joinedMatches.length === 0) return; box.innerHTML = '';
+            appData.joinedMatches.forEach(function(m) { box.innerHTML += '<div class="match-card"><div class="match-header"><strong>' + m.title + '</strong><span class="match-tag">JOINED (' + m.playerIgn + ')</span></div><div class="match-meta">Time: ' + m.time + '</div><button class="btn-room" onclick="alert(\'Room ID: ' + m.roomId + '\\nPassword: ' + m.roomPass + '\')">🔑 VIEW ROOM ID & PASSWORD</button></div>'; });
+        }
+        function renderResults() {
+            var box = document.getElementById('resultListContainer'); if (appData.results.length === 0) return; box.innerHTML = '';
+            appData.results.forEach(function(r) { box.innerHTML += '<div class="match-card"><div class="match-header"><strong style="color:#FFC107;">' + r.name + '</strong></div><p style="font-size:13px; color:#ddd; margin-top:6px;">' + r.info + '</p></div>'; });
+        }
+        function editProfileName() { var n = prompt('নতুন নাম:'); if (n) { document.getElementById('userNameDisplay').innerText = n; document.getElementById('cardHolderName').innerText = 'CARD HOLDER: ' + n.toUpperCase(); } }
+        function openSupport() { window.open(appData.supportLink, '_blank'); }
+        refreshAllUI();
+    </script>
+</body>
+                                                                              </html>
